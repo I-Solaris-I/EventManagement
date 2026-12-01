@@ -16,6 +16,9 @@ namespace EventManagement.IntegrationTests
         public async ValueTask InitializeAsync()
         {
             await _postgres.StartAsync();
+            await using var context = await CreateContextAsync();
+            await context.Database.MigrateAsync();
+
         }
         public async ValueTask DisposeAsync()
         {
@@ -26,8 +29,7 @@ namespace EventManagement.IntegrationTests
             NpgsqlConnection.ClearAllPools();
             await using var context = await CreateContextAsync();
             await context.Database.ExecuteSqlRawAsync("TRUNCATE TABLE events, bookings RESTART IDENTITY CASCADE");
-            // await context.Database.EnsureDeletedAsync();
-            // await context.Database.MigrateAsync();
+
         }
 
         public async Task<AppDbContext> CreateContextAsync()
@@ -37,7 +39,6 @@ namespace EventManagement.IntegrationTests
                 .Options;
 
             var context = new AppDbContext(options);
-            await context.Database.MigrateAsync();
             return context;
         }
 

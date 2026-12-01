@@ -257,8 +257,8 @@ namespace EventManagement.IntegrationTests
             var result = await Sut(actCtx).GetAllPaginatedAsync(filter, ct);
 
             // Assert
-            Assert.Equal(3, result.Total);
-            Assert.Equal(2, result.Items.Count);
+            Assert.Equal(ExpectedTotalCount, result.Total);
+            Assert.Equal(ExpectedInPageCount, result.Items.Count);
         }
         [Fact]
         public async Task GetAllPaginatedAsync_FromToFilter_TotalReflectsFilteredCount()
