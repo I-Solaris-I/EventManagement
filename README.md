@@ -14,8 +14,6 @@
 - Microsoft.EntityFrameworkCore - ORM
 - Microsoft.EntityFrameworkCore - PostgreSQL/Npgsql провайдером для EntityFrameworkCore
 - TestContainers - библиотека для работы с тестовыми докер-контейнерами.
-## СУБД
-- PostgreSQL 16
 
 ## Структура проекта
 - EventManagement - содержит ASP NET WebApi приложение
@@ -25,12 +23,26 @@
 - EventManagement.Tests - содержит методы unit-тестирования бизнес логики
 - EventManagement.IntegrationTests - содержит методы интеграционного тестирования логики
 
+## СУБД
+- PostgreSQL 16.
+Работать с БД можно двумя способами: установить локально СУБД на компьютер пользователя, поднять БД в Docker-контейнере.
+Строка подключения к БД задаётся в файле appsettings.json. Файл расположен в корне проектра EventManagement.
+
+Если БД будет использована локальная БД, то неопходимо указать верный порт, пароль доступа, имя пользователя.
+
+В случае запуска докер-контейнера, на компьютере пользователя должен быть установлен **Docker** никакие данные в строке подключения менять не надо. В корне проекта EventManagement лежит **docker-compose.yml** файл. Запуск контейнера осуществляется командой ```docker compose up -d```. Остановка  ```docker compose down```. На локальном компьютере после поднятия контейнера база будет доступна на 5433 порту (если у вас он занят, необходимо отредактировать файл docker-compose перед его запуском. Также придётся отредактировать строку подключения в файле appsettings,json).
+
+
 ## Сборка
 Для сборки использовать команду: 
 ```bash
 dotnet build
 ```
+
 ## Запуск
+
+Перед запуском убедитесь, что на локальном компьютере запущена служба, отвечающая за работу PosthreSQL, либо вы запустили контейнер с БД с использованием **docker-compose.yml** файла.
+
 Для запуска использовать команду:
 ```bash
 dotnet run --project EventManagement/EventManagement.csproj -lp http
@@ -142,10 +154,10 @@ ASP.NET приложение взаимодействует с PostgreSQL баз
 
 Для управления миграциями может быть использована команда из .NET CLI (dotnet ef) или Package Manager Console в VisualStudio (**Требуется пакет Microsoft.EntityFrameworkCore.Tools**). Для обоих случаев к проекту должен быть подключен пакет **Microsoft.EntityFrameworkCore.Design**.
 
-- Создание миграции: ```dotnet ef migrations add <ИмяМиграции> или Add-Migration <ИмяМиграции>```
-- Применение к миграции/ий БД: ```dotnet ef database update [<ИмяЦелевойМиграции>] или Update-Database [-Migration <ИмяЦелевойМиграции>]```. [] - необязательная часть, позволяющая откатить состояние БД к целевой миграции.
-- Удаление последней миграции: ```dotnet ef migrations remove или Remove-Migration```
-- Список миграций: ```dotnet ef migrations list или Get-Migration```
+- Создание миграции: ```dotnet ef migrations add <ИмяМиграции> --project EventManagement  или Add-Migration <ИмяМиграции>```
+- Применение к миграции/ий БД: ```dotnet ef database update [<ИмяЦелевойМиграции>] --project EventManagement или Update-Database [-Migration <ИмяЦелевойМиграции>]```. [] - необязательная часть, позволяющая откатить состояние БД к целевой миграции.
+- Удаление последней миграции: ```dotnet ef migrations remove --project EventManagement или Remove-Migration```
+- Список миграций: ```dotnet ef migrations list --project EventManagement или Get-Migration```
 
 ## Тестирование
 
