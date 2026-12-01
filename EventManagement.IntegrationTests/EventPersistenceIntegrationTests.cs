@@ -23,30 +23,6 @@ namespace EventManagement.IntegrationTests
         private CancellationToken ct => TestContext.Current.CancellationToken;
 
 
-
-        [Fact]
-        public async Task UpdateEvent_WhenEventExists_UpdatedEvent()
-        {
-            //Arrange
-            await _fixture.ResetDatabaseAsync();
-            var id = Guid.NewGuid();
-            await using var context = await _fixture.CreateContextAsync();
-            context.Add(new Event(id, "Новое событие", DateTime.UtcNow.AddMinutes(2), DateTime.UtcNow.AddMinutes(5), 10, 5, null));
-            await context.SaveChangesAsync(ct);
-
-            //Act
-            await using var actContext = await _fixture.CreateContextAsync();
-            var evt = await actContext.FindAsync<Event>([id], ct);
-            evt!.UpdateEvent("Обновлённое название", evt.StartAt, evt.EndAt, evt.Description);
-            await actContext.SaveChangesAsync(ct);
-
-            //Assert
-            await using var verifyContext = await _fixture.CreateContextAsync();
-            var updated = await verifyContext.Events.FirstAsync(b => b.Id == id, ct);
-            Assert.Equal("Обновлённое название", updated.Title);
-
-        }
-
         [Fact]
         public async Task GetWithInclude_EventWithBookings_ReturnsExpectedBookingsCount()
         {

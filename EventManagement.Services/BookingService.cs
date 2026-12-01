@@ -49,7 +49,7 @@ namespace EventManagement.Services
                     if (evt.StartAt <= DateTime.UtcNow) throw new BookingBusinessException("Невозможно создать бронь для мероприятия, которое началось");
                     if (!evt.TryReserveSeats())
                         throw new EventNoAvailableSeatsException(eventId);
-                    //_repositoryEvent.Update(evt);
+                    _repositoryEvent.Update(evt);
                     booking = new Booking(eventId);
                     _repositoryBooking.Add(booking);
                     await _uow.SaveChangesAsync(ct);
@@ -131,16 +131,26 @@ namespace EventManagement.Services
                 if (evt == null)
                 {
                     booking.Reject();
+                    _repositoryBooking.Update(booking);
                     _logger.LogWarning("Мероприятие {EventId} не найдено, бронь {bookingId} отменена", booking?.EventId, booking?.Id);
                 }
                 else if (evt.StartAt <= DateTime.UtcNow)
                 {
                     booking.Reject();
+                    _repositoryBooking.Update(booking);
+
                     evt.ReleaseSeats();
+                    _repositoryEvent.Update(evt);
+
                     _logger.LogWarning("Мероприятие {EventId} уже началось, бронь {bookingId} отменена", booking?.EventId, booking?.Id);
 
                 }
-                else booking.Confirm();
+                else
+                {
+                    booking.Confirm();
+                    _repositoryBooking.Update(booking);
+
+                }
                 await _uow.SaveChangesAsync(ct);
 
                 return BookingDTO.GetModel(booking!);
@@ -160,10 +170,14 @@ namespace EventManagement.Services
                 if (booking != null)
                 {
                     booking.Reject();
+                    _repositoryBooking.Update(booking);
+
                 }
                 if (evt != null)
                 {
                     evt.ReleaseSeats();
+                    _repositoryEvent.Update(evt);
+
                 }
                 await _uow.SaveChangesAsync(ct);
                 throw;

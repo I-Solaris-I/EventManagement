@@ -100,5 +100,10 @@ namespace EventManagement.Context
             return await _context.Events.AnyAsync(a => a.Id == id, ct);
         }
 
+        public void Update(Event data)
+        {
+            _context.Events.Update(data);
+        }
+
     }
 }

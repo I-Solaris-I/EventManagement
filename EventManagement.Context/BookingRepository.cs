@@ -49,5 +49,10 @@ namespace EventManagement.Context
                 _context.Remove(evt);
             }
         }
+
+        public void Update(Booking data)
+        {
+            _context.Bookings.Update(data);
+        }
     }
 }

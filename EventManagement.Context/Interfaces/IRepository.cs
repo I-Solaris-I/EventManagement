@@ -12,6 +12,7 @@ namespace EventManagement.Context.Interfaces
         Task<IEnumerable<T>> GetAllAsync(CancellationToken ct = default);
         Task<T?> GetByIdAsync(Guid id, CancellationToken ct = default);
         void Add(T data);
+        void Update(T data);
         void Remove(Guid id);
         Task<bool> IsExistAsync(Guid id, CancellationToken ct = default);
     }

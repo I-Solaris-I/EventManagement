@@ -86,7 +86,7 @@ namespace EventManagement.Services
             if (evt == null) throw new EventNotFoundedException(id);
 
             evt.UpdateEvent(model.Title, model.StartAt, model.EndAt, model.Description);
-            // _repository.Update(evt);
+            _repository.Update(evt);
             await _uow.SaveChangesAsync(ct);
             _logger.LogInformation($"Мероприятия c {id} обновлено");
         }
