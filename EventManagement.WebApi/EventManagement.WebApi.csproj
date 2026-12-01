@@ -19,11 +19,9 @@
 		</PackageReference>
 		<PackageReference Include="Swashbuckle.AspNetCore" Version="10.2.3" />
 	</ItemGroup>
-
 	<ItemGroup>
-		<ProjectReference Include="..\EventManagement.Context\EventManagement.Context.csproj" />
-		<ProjectReference Include="..\EventManagement.Models\EventManagement.Models.csproj" />
-		<ProjectReference Include="..\EventManagement.Services\EventManagement.Services.csproj" />
+	  <ProjectReference Include="..\EventManagement.Application\EventManagement.Application.csproj" />
+	  <ProjectReference Include="..\EventManagement.Infrastructure\EventManagement.Infrastructure.csproj" />
 	</ItemGroup>
 
 </Project>
