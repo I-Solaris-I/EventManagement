@@ -63,7 +63,17 @@ namespace EventManagement.Tests
             {
                 await all;
             }
-            catch { }
+            catch
+            {
+                //Обработка исключений ниже
+            }
+            var exceptions = all.Exception?.InnerExceptions.ToList() ?? new List<Exception>();
+            if (exceptions.Any(a => a is not EventNoAvailableSeatsException))
+            {
+                var unexpected = exceptions.Where(a => a is not EventNoAvailableSeatsException).ToList();
+                throw new Xunit.Sdk.XunitException(
+           $"Unexpected exceptions escaped Task.WhenAll: {string.Join(",", unexpected.Select(a => a.GetType()))}");
+            }
             var cmlQty = tasks.Count(a => a.IsCompletedSuccessfully);
             var faultedQty = tasks.Count(a => a.IsFaulted);
             var exseptions = tasks.Where(a => a.IsFaulted).Select(a => a.Exception!.InnerException).ToList();
@@ -81,14 +91,26 @@ namespace EventManagement.Tests
 
 
             var tasks = Enumerable.Range(1, 10).Select(elem => Task.Run(() => _bookingService.CreateBookingAsync(guid, ct), ct)).ToList();
-            Task all = Task.WhenAll(tasks);
+            var all = Task.WhenAll(tasks);
+            BookingDTO[] bookings = Array.Empty<BookingDTO>();
             try
             {
-                await all;
+                bookings = await all;
             }
-            catch { }
+            catch
+            {
+                //Обработка исклбчений ниже    
+            }
+            var exceptions = all.Exception?.InnerExceptions.ToList() ?? new List<Exception>();
+            if (exceptions.Any(a => a is not EventNoAvailableSeatsException))
+            {
+                var unexpected = exceptions.Where(a => a is not EventNoAvailableSeatsException).ToList();
+                throw new Xunit.Sdk.XunitException(
+           $"Unexpected exceptions escaped Task.WhenAll: {string.Join(",", unexpected.Select(a => a.GetType()))}");
+            }
+
             var cmlQty = tasks.Count(a => a.IsCompletedSuccessfully);
-            var ids = tasks.Select(a => a.Result.Id).Distinct().ToHashSet();
+            var ids = bookings.Select(a => a.Id).Distinct().ToHashSet();
             Assert.Equal(10, cmlQty);
             Assert.Equal(10, ids.Count);
         }
