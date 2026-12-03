@@ -1,7 +1,10 @@
-﻿using EventManagement.Context.Interfaces;
-using EventManagement.Models;
-using EventManagement.Services;
-using EventManagement.Services.Interfaces;
+﻿
+using EventManagement.Application.Abstractions.Persistence.Repositories;
+using EventManagement.Application.DTOs;
+using EventManagement.Application.Services;
+using EventManagement.Application.Validations;
+using EventManagement.Domain.Entities;
+using EventManagement.Domain.Exceptions;
 using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.Extensions.Logging;

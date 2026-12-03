@@ -1,14 +1,6 @@
-﻿using EventManagement.Context;
-using EventManagement.Context.DataAccess;
-using EventManagement.Context.Interfaces;
-using EventManagement.Models;
+﻿
+using EventManagement.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Testcontainers.PostgreSql;
 
 namespace EventManagement.IntegrationTests
 {
