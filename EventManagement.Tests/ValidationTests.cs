@@ -1,4 +1,6 @@
-﻿using EventManagement.Models;
+﻿
+using EventManagement.Application.DTOs;
+using EventManagement.Application.Validations;
 using FluentValidation.TestHelper;
 namespace EventManagement.Tests
 {

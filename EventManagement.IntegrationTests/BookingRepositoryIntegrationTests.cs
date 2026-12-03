@@ -1,10 +1,10 @@
-﻿using EventManagement.Context.DataAccess;
+﻿
+using EventManagement.Application.Abstractions.Persistence.Repositories;
+using EventManagement.Domain.Entities;
+using EventManagement.Infrastructure.Persistence;
+using EventManagement.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
-using Testcontainers.PostgreSql;
-using EventManagement.Context.Interfaces;
-using EventManagement.Context;
-using EventManagement.Models;
+
 
 namespace EventManagement.IntegrationTests
 {
