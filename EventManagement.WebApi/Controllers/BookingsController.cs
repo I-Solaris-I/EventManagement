@@ -1,8 +1,8 @@
-﻿using EventManagement.Models;
-using EventManagement.Services.Interfaces;
+﻿using EventManagement.Application.Abstractions.Services;
+using EventManagement.Application.DTOs;
 using Microsoft.AspNetCore.Mvc;
 
-namespace EventManagement.Controllers
+namespace EventManagement.WebApi.Controllers
 {
     /// <summary>
     /// Контроллер бронирования мероприятий

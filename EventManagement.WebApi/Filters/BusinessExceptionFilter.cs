@@ -1,14 +1,12 @@
-﻿using EventManagement.Models;
+﻿using EventManagement.Domain.Exceptions;
 using FluentValidation;
 using FluentValidation.Results;
-using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-using System.Data.SqlTypes;
 
-namespace EventManagement.Filters
+namespace EventManagement.WebApi.Filters
 {
     /// <summary>
     /// Кастомный фильтр исключений
@@ -52,11 +50,11 @@ namespace EventManagement.Filters
                 }
             }
 
-            var validationProblemDetails = _problemDetailsFactory.CreateValidationProblemDetails(context.HttpContext, msd, StatusCodes.Status400BadRequest);
+            var validationProblemDetails = _problemDetailsFactory.CreateValidationProblemDetails(context.HttpContext, msd, code);
             context.HttpContext.Response.ContentType = "application/problem+json";
             context.Result = new ObjectResult(validationProblemDetails)
             {
-                StatusCode = StatusCodes.Status400BadRequest,
+                StatusCode = code,
             };
             context.ExceptionHandled = true;
 

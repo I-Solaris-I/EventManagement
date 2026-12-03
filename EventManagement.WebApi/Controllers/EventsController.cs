@@ -1,11 +1,9 @@
-using EventManagement.Models;
-using EventManagement.Services;
-using EventManagement.Services.Interfaces;
+using EventManagement.Application.Abstractions.Services;
+using EventManagement.Application.DTOs;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
 using System.ComponentModel.DataAnnotations;
 
-namespace EventManagement.Controllers
+namespace EventManagement.WebApi.Controllers
 {
     /// <summary>
     /// Контроллер мероприятий
@@ -42,7 +40,7 @@ namespace EventManagement.Controllers
         /// <response code="200">Возвращается список мероприятий</response>
 
         [HttpGet]
-        public async Task<ActionResult<PaginatedResultDto<EventDTO>>> GetEvents(CancellationToken ct, [FromQuery] string? title, [FromQuery] DateTime? from, [FromQuery] DateTime? to, [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
+        public async Task<ActionResult<PaginatedResultDto<EventDTO>>> GetEvents([FromQuery] string? title, [FromQuery] DateTime? from, [FromQuery] DateTime? to, [FromQuery] int page = 1, [FromQuery] int pageSize = 10, CancellationToken ct = default)
         {
             return await _eventService.GetFilteredEventsAsync(new EventFilterDTO(title, from, to, page, pageSize), ct);
         }

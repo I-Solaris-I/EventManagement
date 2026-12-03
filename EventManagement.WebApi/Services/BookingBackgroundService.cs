@@ -1,8 +1,7 @@
-﻿using EventManagement.Context.Interfaces;
-using EventManagement.Models;
-using EventManagement.Services.Interfaces;
+﻿using EventManagement.Application.Abstractions.Persistence.Repositories;
+using EventManagement.Application.Abstractions.Services;
 
-namespace EventManagement.Services
+namespace EventManagement.WebApi.Services
 {
     /// <summary>
     /// Сервис управления статусом бронирований мероприятий
@@ -29,7 +28,9 @@ namespace EventManagement.Services
         /// <returns></returns>
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            _logger.LogInformation($"{nameof(BookingBackgroundService)} запущен в {DateTime.UtcNow}");
+            _logger.LogInformation("{ServiceName} запущен в {StartTime}",
+                nameof(BookingBackgroundService),
+                DateTime.UtcNow);
             try
             {
                 while (!stoppingToken.IsCancellationRequested)
