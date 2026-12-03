@@ -1,15 +1,15 @@
-using EventManagement.Context;
-using EventManagement.Context.DataAccess;
-using EventManagement.Context.Interfaces;
-using EventManagement.Filters;
+
+using EventManagement.Application;
+using EventManagement.Infrastructure;
+using EventManagement.Domain.Entities;
+using EventManagement.Infrastructure.Persistence;
 using EventManagement.Middlewares;
-using EventManagement.Models;
-using EventManagement.Services;
-using EventManagement.Services.Interfaces;
-using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using System.Reflection;
+using EventManagement.Application.DTOs;
+using EventManagement.WebApi.Filters;
+using EventManagement.WebApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseDefaultServiceProvider(options =>
@@ -31,7 +31,10 @@ builder.Services.AddSwaggerGen(opt =>
 {
     opt.SwaggerDoc("v1", new OpenApiInfo { Title = "EventManagement API", Version = "v1" });
     opt.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, $"{Assembly.GetExecutingAssembly().GetName().Name}.xml"));
-    opt.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, $"{typeof(Event).Assembly.GetName().Name}.xml"));
+    opt.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, $"{Assembly.GetAssembly(typeof(BookingStatus))!.GetName().Name}.xml"));
+    opt.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, $"{Assembly.GetAssembly(typeof(BookingDTO))!.GetName().Name}.xml"));
+
+
 });
 
 builder.Services.AddControllers(options =>
@@ -43,19 +46,12 @@ builder.Services.AddControllers(options =>
 {
     options.SuppressModelStateInvalidFilter = false;
 });
-
-builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
-builder.Services.AddScoped<IUnitOfWork>(services => services.GetRequiredService<AppDbContext>());
-builder.Services.AddScoped<IAsyncEventRepository, EventRepository>();
-builder.Services.AddScoped<IValidator<CreateEventDTO>, CreateEventDTOValidation>();
-builder.Services.AddScoped<IValidator<UpdateEventDTO>, UpdateEventDTOValidation>();
-builder.Services.AddScoped<IValidator<EventFilterDTO>, EventFilterDTOValidation>();
-builder.Services.AddScoped<IEventService, EventService>();
-
-
-builder.Services.AddScoped<IAsyncBookingRepository, BookingRepository>();
-builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddHostedService<BookingBackgroundService>();
+
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration);
+
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
