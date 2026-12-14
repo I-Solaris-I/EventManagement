@@ -21,9 +21,10 @@
 - EventManagement.Domain - центральный слой, ядро системы. Здесь определены бизнес-сущности мероприятий и бронирований, правила, обеспечивающие инварианты бизнес-сущностей, бизнес-исключения. 
 - EventManagement.Application - слой бизнес-логики прложения. Здесь определены DTO-модели, интерфейсы репозиториев, интерфесы сервисов работы с мероприятиями и бронированиями, а также их реализация.
 - EventManagement.Infrastructure - инфраструктурный слой приложения, опереляет взаимодействие с сервером СУБД (PostgreSQL) с использованием ORM-библиотеки EntityFramework. Здесь же определены реализации репозиториев
-- EventManagement.Context - содержит классы, связанные с хранением данных
 - EventManagement.Tests - содержит методы unit-тестирования бизнес логики
 - EventManagement.IntegrationTests - содержит методы интеграционного тестирования логики
+
+Направление зависимостей: Domain-cлой ни от чего не зависит, Application-слой зависит только от Domain, Infrastructure-слой зависит от Application и Domain, WebApi-слой зависит от Application и Infrastructure.
 
 ## СУБД
 - PostgreSQL 16.
@@ -40,7 +41,7 @@ dotnet build
 
 Для запуска приложения использовать команду:
 ```bash
-dotnet run --project EventManagement/EventManagement.csproj -lp http
+dotnet run --project EventManagement.WebApi/EventManagement.WebApi.csproj -lp http
 ```
 В соответствии с профилем запуска http - приложение будет доступно по ссылке: [http://localhost:5091](http://localhost:5091)
 

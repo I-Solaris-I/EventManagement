@@ -1,15 +1,15 @@
 
 using EventManagement.Application;
 using EventManagement.Infrastructure;
-using EventManagement.Domain.Entities;
 using EventManagement.Infrastructure.Persistence;
-using EventManagement.Middlewares;
+using EventManagement.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using System.Reflection;
 using EventManagement.Application.DTOs;
 using EventManagement.WebApi.Filters;
 using EventManagement.WebApi.Services;
+using EventManagement.WebApi.Middlewares;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseDefaultServiceProvider(options =>

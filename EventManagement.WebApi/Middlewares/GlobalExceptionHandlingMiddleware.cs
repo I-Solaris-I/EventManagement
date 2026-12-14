@@ -1,7 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Infrastructure;
+﻿using Microsoft.AspNetCore.Mvc.Infrastructure;
 
-namespace EventManagement.Middlewares
+namespace EventManagement.WebApi.Middlewares
 {
     /// <summary>
     /// Класс, содержащий метод-расширение для подключения глобального обработчика исключений
