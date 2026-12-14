@@ -1,11 +1,6 @@
-﻿using EventManagement.Context.DataAccess;
+﻿using EventManagement.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Testcontainers.PostgreSql;
 
 namespace EventManagement.IntegrationTests

@@ -1,6 +1,7 @@
-﻿using EventManagement.Context.Interfaces;
-using EventManagement.Models;
-using EventManagement.Services;
+﻿using EventManagement.Application.Abstractions.Persistence.Repositories;
+using EventManagement.Application.Services;
+using EventManagement.Domain.Entities;
+using EventManagement.Domain.Exceptions;
 using Microsoft.Extensions.Logging;
 using Moq;
 

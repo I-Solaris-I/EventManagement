@@ -1,10 +1,12 @@
 ﻿
-using EventManagement.Context;
-using EventManagement.Context.DataAccess;
-using EventManagement.Context.Interfaces;
-using EventManagement.Models;
-using EventManagement.Services;
-using EventManagement.Services.Interfaces;
+using EventManagement.Application.Abstractions.Persistence.Repositories;
+using EventManagement.Application.Abstractions.Services;
+using EventManagement.Application.DTOs;
+using EventManagement.Application.Services;
+using EventManagement.Application.Validations;
+using EventManagement.Domain.Exceptions;
+using EventManagement.Infrastructure.Persistence;
+using EventManagement.Infrastructure.Persistence.Repositories;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

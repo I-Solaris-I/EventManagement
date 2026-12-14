@@ -1,4 +1,5 @@
-﻿using EventManagement.Models;
+﻿
+using EventManagement.Domain.Entities;
 
 namespace EventManagement.Tests
 {
