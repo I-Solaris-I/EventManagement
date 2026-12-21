@@ -51,6 +51,25 @@ namespace EventManagement.IntegrationTests
             Assert.True(result);
         }
         [Fact]
+        public async Task UsersTable_MustExist()
+        {
+            ///Assert
+            await using var ctx = await _fixture.CreateContextAsync();
+
+            ///Act
+            var result = await ctx.Database.SqlQueryRaw<bool>(
+                """
+                SELECT EXISTS (
+                    SELECT 1 FROM information_schema.tables 
+                    WHERE table_schema = 'public' 
+                    AND table_name = 'users'
+                ) AS "Value"
+                """
+                ).SingleAsync(ct);
+            // Assert
+            Assert.True(result);
+        }
+        [Fact]
         public async Task BookingsTable_MustExist()
         {
             ///Assert

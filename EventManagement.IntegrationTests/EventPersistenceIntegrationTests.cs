@@ -20,11 +20,14 @@ namespace EventManagement.IntegrationTests
         {
             // Arrange
             await _fixture.ResetDatabaseAsync();
-            var id = Guid.NewGuid();
+            var eventId = Guid.NewGuid();
+            var userId = Guid.NewGuid();
             await using var context = await _fixture.CreateContextAsync();
-            context.Add(new Event(id, "Новое событие", DateTime.UtcNow.AddMinutes(2), DateTime.UtcNow.AddMinutes(5), 10, 5, null));
-            context.Add(new Booking(id));
-            context.Add(new Booking(id));
+            context.Add(new Event(eventId, "Новое событие", DateTime.UtcNow.AddMinutes(2), DateTime.UtcNow.AddMinutes(5), 10, 5, null));
+            context.Add(new User(userId, "login", "ph", UserRole.User));
+
+            context.Add(new Booking(eventId, userId));
+            context.Add(new Booking(eventId, userId));
 
             await context.SaveChangesAsync(ct);
 
@@ -43,11 +46,13 @@ namespace EventManagement.IntegrationTests
         {
             // Arrange
             await _fixture.ResetDatabaseAsync();
-            var id = Guid.NewGuid();
+            var eventId = Guid.NewGuid();
+            var userId = Guid.NewGuid();
             await using var context = await _fixture.CreateContextAsync();
-            context.Add(new Event(id, "Новое событие", DateTime.UtcNow.AddMinutes(2), DateTime.UtcNow.AddMinutes(5), 10, 5, null));
-            context.Add(new Booking(id));
-            context.Add(new Booking(id));
+            context.Add(new Event(eventId, "Новое событие", DateTime.UtcNow.AddMinutes(2), DateTime.UtcNow.AddMinutes(5), 10, 5, null));
+            context.Add(new User(userId,"login", "ph", UserRole.User));
+            context.Add(new Booking(eventId, userId));
+            context.Add(new Booking(eventId, userId));
 
             await context.SaveChangesAsync(ct);
 
