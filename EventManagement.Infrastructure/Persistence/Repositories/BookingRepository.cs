@@ -48,5 +48,11 @@ namespace EventManagement.Infrastructure.Persistence.Repositories
         {
             _context.Bookings.Update(data);
         }
+
+        public async Task<int> GetUserActiveBookingCount(Guid userId, CancellationToken ct = default)
+        {
+            var utcNow = DateTime.UtcNow;
+            return await _context.Bookings.CountAsync(a => a.UserId == userId && (a.Status == BookingStatus.Pending || a.Status == BookingStatus.Confirmed) && a.Event.StartAt >= utcNow, ct);
+        }
     }
 }
