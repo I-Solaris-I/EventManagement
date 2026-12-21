@@ -161,7 +161,7 @@ namespace EventManagement.Tests
             _loggerMock = new Mock<ILogger<EventService>>();
 
             _repositoryMock.Setup(a => a.GetAllAsync(It.IsAny<CancellationToken>())).ReturnsAsync(_allEvents);
-            _repositoryMock.Setup(a => a.IsExistAsync(Guid.Parse("c9cfdfd8-e38d-4e0f-bcf2-bb20e6c632c0"), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+            _repositoryMock.Setup(a => a.IsExistsAsync(Guid.Parse("c9cfdfd8-e38d-4e0f-bcf2-bb20e6c632c0"), It.IsAny<CancellationToken>())).ReturnsAsync(true);
             _repositoryMock.Setup(a => a.GetByIdAsync(Guid.Parse("c9cfdfd8-e38d-4e0f-bcf2-bb20e6c632c0"), It.IsAny<CancellationToken>())).ReturnsAsync(_allEvents[1]);
 
             _validatorCEMock = new Mock<IValidator<CreateEventDTO>>();
@@ -213,13 +213,13 @@ namespace EventManagement.Tests
         }
 
         [Fact]
-        public async Task GetEventById_NotExistingGuid_ShouldThrowEventNotFoundedExeption()
+        public async Task GetEventById_NotExistingGuid_ShouldThrowEventNotFoundException()
         {
             //Arrange
             var notExistingGuid = Guid.Parse("c2cfdfd8-e38d-4e0f-bcf2-bb3206c632c0");
             var eventService = Sut();
             //Act && Assert
-            await Assert.ThrowsAsync<EventNotFoundedException>(() => eventService.GetEventByIdAsync(notExistingGuid, ct));
+            await Assert.ThrowsAsync<EventNotFoundException>(() => eventService.GetEventByIdAsync(notExistingGuid, ct));
             _repositoryMock.Verify(a => a.GetByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Once);
         }
 
@@ -289,7 +289,7 @@ namespace EventManagement.Tests
         }
 
         [Fact]
-        public async Task UpdateEvent_NotExistedGuid_ShouldThrowEventNotFoundedExeption()
+        public async Task UpdateEvent_NotExistedGuid_ShouldThrowEventNotFoundException()
         {
             //Arrange
 
@@ -306,7 +306,7 @@ namespace EventManagement.Tests
 
 
             //Act && Assert
-            await Assert.ThrowsAsync<EventNotFoundedException>(() => eventService.UpdateEventAsync(notExistedGuid, model, ct));
+            await Assert.ThrowsAsync<EventNotFoundException>(() => eventService.UpdateEventAsync(notExistedGuid, model, ct));
             _unitOfWorkMock.Verify(u => u.SaveChangesAsync(ct), Times.Never);
 
         }
@@ -350,14 +350,14 @@ namespace EventManagement.Tests
         }
 
         [Fact]
-        public async Task RemoveEvent_NotExistedGuid_ShouldThrowEventNotFoundedExeption()
+        public async Task RemoveEvent_NotExistedGuid_ShouldThrowEventNotFoundException()
         {
             //Arrange
             var notExistedGuid = Guid.Parse("c9cfdfd8-e38d-4e0f-baf2-bb20e6c632c0");
             var eventService = Sut();
 
             //Act && Assert
-            await Assert.ThrowsAsync<EventNotFoundedException>(() => eventService.RemoveEventAsync(notExistedGuid, ct));
+            await Assert.ThrowsAsync<EventNotFoundException>(() => eventService.RemoveEventAsync(notExistedGuid, ct));
             _repositoryMock.Verify(a => a.Remove(notExistedGuid), Times.Never);
             _unitOfWorkMock.Verify(u => u.SaveChangesAsync(ct), Times.Never);
 
@@ -365,7 +365,7 @@ namespace EventManagement.Tests
 
 
         [Fact]
-        public async Task CreateEvent_InvalidDate_ShouldThrowValidationExeption()
+        public async Task CreateEvent_InvalidDate_ShouldThrowValidationException()
         {
             //Arrange
             var dto = new CreateEventDTO("Новое мероприятие", DateTime.MinValue, DateTime.UtcNow, 10);
@@ -378,7 +378,7 @@ namespace EventManagement.Tests
         }
 
         [Fact]
-        public async Task UpdateEvent_InvalidDate_ShouldThrowValidationExeption()
+        public async Task UpdateEvent_InvalidDate_ShouldThrowValidationException()
         {
             //Arrange
             var evt = _allEvents.First();
