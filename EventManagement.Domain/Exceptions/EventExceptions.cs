@@ -7,9 +7,115 @@ using System.Threading.Tasks;
 namespace EventManagement.Domain.Exceptions
 {
     /// <summary>
+    /// Код бизнес-ошибки мероприятия
+    /// </summary>
+    public enum EventBusinessErrorCode
+    {
+        /// <summary>
+        /// Мероприятия не найдено
+        /// </summary>
+        NotFound,
+        /// <summary>
+        /// Мероприятие уже началось
+        /// </summary>
+        AlreadyStarted,
+        /// <summary>
+        /// Нет доступных мест на мероприятии
+        /// </summary>
+        HasNoAvailableSeats,
+
+    }
+
+    /// <summary>
+    /// Бизнес-исключение для ме
+    /// </summary>
+    public abstract class EventBusinessException : Exception
+    {
+        /// <summary>
+        /// Код ошибки
+        /// </summary>
+        public EventBusinessErrorCode Code { get; }
+        /// <summary>
+        /// Конструктор
+        /// </summary>
+        /// <param name="code">Код ошибки</param>
+        /// <param name="message">Сообщение</param>
+        /// <param name="inner">Вложенное исключение</param>
+        protected EventBusinessException(EventBusinessErrorCode code, string message, Exception? inner = null)
+            : base(message, inner)
+        {
+            Code = code;
+        }
+    }
+
+
+    /// <summary>
+    /// Событие не найдено
+    /// </summary>
+    public class EventNotFoundException : EventBusinessException
+    {
+        /// <summary>
+        /// Идентификатор мероприятия
+        /// </summary>
+        public Guid EventId { get; }
+        /// <summary>
+        /// Конструктор
+        /// </summary>
+        /// <param name="eventId">Идентификатор мероприятия</param>
+        public EventNotFoundException(Guid eventId)
+            : base(EventBusinessErrorCode.NotFound, $"Нет доступных мест для мероприятия {eventId}")
+        {
+            EventId = eventId;
+        }
+    }
+
+    /// <summary>
+    /// Событие бронирования
+    /// </summary>
+    public class EventNoAvailableSeatsException : EventBusinessException
+    {
+        /// <summary>
+        /// Идентификатор начавшегося события
+        /// </summary>
+        public Guid EventId { get; private set; }
+        /// <summary>
+        /// Конструктор
+        /// </summary>
+        /// <param name="eventId">Идентификатор начавшегося события</param>
+        public EventNoAvailableSeatsException(Guid eventId)
+            : base(EventBusinessErrorCode.HasNoAvailableSeats, $"Событие {eventId} уже началось")
+        {
+            EventId = eventId;
+        }
+    }
+
+    /// <summary>
+    /// Событие уже началось
+    /// </summary>
+    public class EventAlreadyStartedException : EventBusinessException
+    {
+        /// <summary>
+        /// Идентификатор начавшегося события
+        /// </summary>
+        public Guid EventId { get; private set; }
+        /// <summary>
+        /// Конструктор
+        /// </summary>
+        /// <param name="eventId">Идентификатор начавшегося события</param>
+        public EventAlreadyStartedException(Guid eventId)
+            : base(EventBusinessErrorCode.AlreadyStarted, $"Бронирование невозможно. Событие {eventId} уже началось")
+        {
+            EventId = eventId;
+        }
+    }
+
+
+
+    /*
+    /// <summary>
     /// Исключение для отстутствующего мероприятия
     /// </summary>
-    public class EventNotFoundedException : Exception
+    public class EventNotFoundedException1 : Exception
     {
         /// <summary>
         /// Идентификатор ненайденного мероприятия
@@ -44,11 +150,11 @@ namespace EventManagement.Domain.Exceptions
         }
 
     }
-
-    /// <summary>
+    */
+    /*/// <summary>
     /// Исключение для отстутствующего мероприятия
     /// </summary>
-    public class EventNoAvailableSeatsException : Exception
+   public class EventNoAvailableSeatsException : Exception
     {
         /// <summary>
         /// Идентификатор мероприятия с нехваткой мест
@@ -81,6 +187,6 @@ namespace EventManagement.Domain.Exceptions
         {
             EventId = Id;
         }
-    }
+    }*/
 
 }

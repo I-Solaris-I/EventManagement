@@ -23,7 +23,7 @@ namespace EventManagement.IntegrationTests
         {
             NpgsqlConnection.ClearAllPools();
             await using var context = await CreateContextAsync();
-            await context.Database.ExecuteSqlRawAsync("TRUNCATE TABLE events, bookings RESTART IDENTITY CASCADE");
+            await context.Database.ExecuteSqlRawAsync("TRUNCATE TABLE events, users, bookings RESTART IDENTITY CASCADE");
 
         }
 

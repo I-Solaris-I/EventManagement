@@ -40,7 +40,7 @@
         /// <param name="id">Идентификатор сущности</param>
         /// <param name="ct">Токен отмены</param>
         /// <returns></returns>
-        Task<bool> IsExistAsync(Guid id, CancellationToken ct = default);
+        Task<bool> IsExistsAsync(Guid id, CancellationToken ct = default);
     }
 
    

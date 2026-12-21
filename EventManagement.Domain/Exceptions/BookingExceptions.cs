@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EventManagement.Domain.Entities;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,70 +7,118 @@ using System.Threading.Tasks;
 
 namespace EventManagement.Domain.Exceptions
 {
+
     /// <summary>
-    /// Исключение для отстутствующей брони мероприятия
+    /// Код бизнес-ошибки бронирования
     /// </summary>
-    public class BookingNotFoundedException : Exception
+    public enum BookingBusinessErrorCode
     {
         /// <summary>
-        /// Идентификатор ненайденной брони мероприятия
+        /// Бронь не найдена
         /// </summary>
-        public Guid BookingId { get; private set; }
+        NotFound,
         /// <summary>
-        /// Конструктор
+        /// Действие с бронью запрещено
         /// </summary>
-        /// <param name="Id">Идентификатор ненайденной брони мероприятия</param>
-        public BookingNotFoundedException(Guid Id) : base($"Бронь с Id={Id} не найдена")
-        {
-            BookingId = Id;
-        }
+        PermissionDenied,
+ 
         /// <summary>
-        /// Конструктор
+        /// Лимит бронирований по пользователю
         /// </summary>
-        /// <param name="Id">Идентификатор ненайденной брони мероприятия</param>
-        /// <param name="message">Сообщение</param>
-        public BookingNotFoundedException(Guid Id, string? message) : base(message)
-        {
-            BookingId = Id;
-        }
+        UserBookingLimit,
         /// <summary>
-        /// Конструктор
+        /// Неверный статус брони
         /// </summary>
-        /// <param name="Id">Идентификатор ненайденной брони мероприятия</param>
-        /// <param name="message">Сообщение</param>
-        /// <param name="innerException">Вложенное исключение</param>
-        public BookingNotFoundedException(Guid Id, string? message, Exception? innerException) : base(message, innerException)
-        {
-            BookingId = Id;
-        }
-    }
+        BookingInvalidStatus,
 
+    }
     /// <summary>
     /// Бизнес-исключение для брони
     /// </summary>
-    public class BookingBusinessException : Exception
+    public abstract class BookingBusinessException : Exception
+    {
+        /// <summary>
+        /// Идентификатор бронирования
+        /// </summary>
+        public BookingBusinessErrorCode Code { get; }
+        /// <summary>
+        /// Конструктор
+        /// </summary>
+        /// <param name="code">Код ошибки</param>
+        /// <param name="message">Сообщение</param>
+        /// <param name="inner">Вложенное исключение</param>
+        protected BookingBusinessException(BookingBusinessErrorCode code, string message, Exception? inner = null)
+            : base(message, inner)
+        {
+            Code = code;
+        }
+    }
+    /// <summary>
+    /// Бронирование не найдено
+    /// </summary>
+    public class BookingNotFoundException : BookingBusinessException
     {
         /// <summary>
         /// Конструктор
         /// </summary>
-        public BookingBusinessException() : base("Неизвестная ошибка")
-        {
-        }
-        /// <summary>
-        /// Конструктор
-        /// </summary>
-        /// <param name="message">Сообщение</param>
-        public BookingBusinessException(string? message) : base(message)
-        {
+        /// <param name="bookingId">Идентификатор бронирования</param>
+        public BookingNotFoundException(Guid bookingId)
+            : base(BookingBusinessErrorCode.NotFound, $"Бронь {bookingId} не найдена") { }
+    }
 
-        }
+    /// <summary>
+    /// Доступ к операции с бронированием запрещён
+    /// </summary>
+    public class BookingPermissionDeniedException : BookingBusinessException
+    {
+        /// <summary>
+        /// Идентификатор бронирования
+        /// </summary>
+        public Guid BookingId { get; }
         /// <summary>
         /// Конструктор
         /// </summary>
-        /// <param name="message">Сообщение</param>
-        /// <param name="innerException">Вложенное исключение</param>
-        public BookingBusinessException(string? message, Exception? innerException) : base(message, innerException)
+        /// <param name="bookingId"></param>
+        public BookingPermissionDeniedException(Guid bookingId)
+      : base(BookingBusinessErrorCode.PermissionDenied, $"Действие с бронью {bookingId} недоступно")
         {
+            BookingId = bookingId;
+        }
+    }
+
+
+ 
+
+    
+    /// <summary>
+    /// Бронирование в неверном статусе
+    /// </summary>
+    public class BookingInvalidStatusException : BookingBusinessException
+    {
+        /// <summary>
+        /// Идентификатор бронирования
+        /// </summary>
+        public Guid BookingId { get; }
+        /// <summary>
+        /// Текущий статус
+        /// </summary>
+        public BookingStatus CurrentStatus { get; }
+        /// <summary>
+        /// Ожидаемые статусы
+        /// </summary>
+        public BookingStatus[] ExpectedStatuses { get; }
+        /// <summary>
+        /// Конструктор
+        /// </summary>
+        /// <param name="bookingId">Идентификатор брони</param>
+        /// <param name="current">Текущий статус</param>
+        /// <param name="expected">Ожидаемые статусы</param>
+        public BookingInvalidStatusException(Guid bookingId, BookingStatus current, BookingStatus[] expected)
+            : base(BookingBusinessErrorCode.BookingInvalidStatus, $"Бронь {bookingId} имеет статус {current}, ожидаются {string.Join(",", expected)}")
+        {
+            BookingId = bookingId;
+            CurrentStatus = current;
+            ExpectedStatuses = expected;
         }
     }
 }

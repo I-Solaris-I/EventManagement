@@ -57,10 +57,10 @@ namespace EventManagement.IntegrationTests
             await context.SaveChangesAsync(ct);
 
             //Act & Assert
-            await using var actContex = await _fixture.CreateContextAsync();
-            Sut(actContex).Add(new Event(id, "Новое событие", DateTime.UtcNow.AddMinutes(2), DateTime.UtcNow.AddMinutes(5), 10, 5, null));
+            await using var actContext = await _fixture.CreateContextAsync();
+            Sut(actContext).Add(new Event(id, "Новое событие", DateTime.UtcNow.AddMinutes(2), DateTime.UtcNow.AddMinutes(5), 10, 5, null));
 
-            await Assert.ThrowsAsync<DbUpdateException>(() => actContex.SaveChangesAsync(ct));
+            await Assert.ThrowsAsync<DbUpdateException>(() => actContext.SaveChangesAsync(ct));
 
         }
         [Fact]
@@ -74,9 +74,9 @@ namespace EventManagement.IntegrationTests
             await context.SaveChangesAsync(ct);
 
             //Act
-            await using var actContex = await _fixture.CreateContextAsync();
-            Sut(actContex).Add(new Event(Guid.NewGuid(), "Новое событие", DateTime.UtcNow.AddMinutes(2), DateTime.UtcNow.AddMinutes(5), 10, 5, null));
-            await actContex.SaveChangesAsync(ct);
+            await using var actContext = await _fixture.CreateContextAsync();
+            Sut(actContext).Add(new Event(Guid.NewGuid(), "Новое событие", DateTime.UtcNow.AddMinutes(2), DateTime.UtcNow.AddMinutes(5), 10, 5, null));
+            await actContext.SaveChangesAsync(ct);
 
 
 
@@ -93,10 +93,10 @@ namespace EventManagement.IntegrationTests
             await _fixture.ResetDatabaseAsync();
 
             //Act & Assert
-            await using var actContex = await _fixture.CreateContextAsync();
-            Sut(actContex).Add(new Event(Guid.NewGuid(), new string('s', 51), DateTime.UtcNow.AddMinutes(2), DateTime.UtcNow.AddMinutes(5), 10, 5, null));
+            await using var actContext = await _fixture.CreateContextAsync();
+            Sut(actContext).Add(new Event(Guid.NewGuid(), new string('s', 51), DateTime.UtcNow.AddMinutes(2), DateTime.UtcNow.AddMinutes(5), 10, 5, null));
 
-            await Assert.ThrowsAsync<DbUpdateException>(() => actContex.SaveChangesAsync(ct));
+            await Assert.ThrowsAsync<DbUpdateException>(() => actContext.SaveChangesAsync(ct));
 
         }
 
@@ -306,7 +306,7 @@ namespace EventManagement.IntegrationTests
         }
 
         [Fact]
-        public async Task IsExistAsync_WhenBookingExists_ReturnTrue()
+        public async Task IsExistAsync_WhenBookingExists_ReturnsTrue()
         {
             // Arrange
             await _fixture.ResetDatabaseAsync();
@@ -316,7 +316,7 @@ namespace EventManagement.IntegrationTests
             await context.SaveChangesAsync(ct);
             // Act
             await using var actContext = await _fixture.CreateContextAsync();
-            var result = await Sut(actContext).IsExistAsync(id, ct);
+            var result = await Sut(actContext).IsExistsAsync(id, ct);
 
             // Assert
             Assert.True(result);
@@ -333,7 +333,7 @@ namespace EventManagement.IntegrationTests
 
             // Act
             await using var actContext = await _fixture.CreateContextAsync();
-            var result = await Sut(actContext).IsExistAsync(id, ct);
+            var result = await Sut(actContext).IsExistsAsync(id, ct);
 
             // Assert
             Assert.False(result);

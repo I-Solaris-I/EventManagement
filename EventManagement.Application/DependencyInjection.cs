@@ -22,8 +22,9 @@ public static class DependencyInjection
         services.AddScoped<IValidator<CreateEventDTO>, CreateEventDTOValidation>();
         services.AddScoped<IValidator<UpdateEventDTO>, UpdateEventDTOValidation>();
         services.AddScoped<IValidator<EventFilterDTO>, EventFilterDTOValidation>();
+        services.AddScoped<IValidator<RegisterDTO>, RegisterDTOValidation>();
 
-
+        services.AddScoped<IAuthService, AuthService>();
 
         services.AddScoped<IEventService, EventService>();
         services.AddScoped<IBookingService, BookingService>();

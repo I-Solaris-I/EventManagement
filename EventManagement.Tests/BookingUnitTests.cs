@@ -13,11 +13,12 @@ namespace EventManagement.Tests
         {
             //Arrange
             var eventId = Guid.NewGuid();
+            var userId = Guid.NewGuid();
             //Act
-            var evt = new Booking(eventId);
+            var booking = new Booking(eventId, userId);
             //Assert
-            Assert.NotNull(evt);
-            Assert.Equal(BookingStatus.Pending, evt.Status);
+            Assert.NotNull(booking);
+            Assert.Equal(BookingStatus.Pending, booking.Status);
         }
 
         [Fact]
@@ -25,11 +26,12 @@ namespace EventManagement.Tests
         {
             //Arrange
             var eventId = Guid.NewGuid();
+            var userId = Guid.NewGuid();
             //Act
-            var evt = new Booking(eventId);
+            var booking = new Booking(eventId, userId);
             //Assert
-            Assert.NotNull(evt);
-            Assert.Null(evt.ProcessedAt);
+            Assert.NotNull(booking);
+            Assert.Null(booking.ProcessedAt);
         }
 
         [Fact]
@@ -37,7 +39,9 @@ namespace EventManagement.Tests
         {
             //Arrange
             var eventId = Guid.NewGuid();
-            var evt = new Booking(eventId);
+            var userId = Guid.NewGuid();
+
+            var evt = new Booking(eventId, userId);
             //Act
             evt.Confirm();
             //Assert
@@ -48,46 +52,48 @@ namespace EventManagement.Tests
         {
             //Arrange
             var eventId = Guid.NewGuid();
-            var evt = new Booking(eventId);
+            var booking = new Booking(eventId, Guid.NewGuid());
             //Act
-            evt.Confirm();
+            booking.Confirm();
             //Assert
-            Assert.Equal(BookingStatus.Confirmed, evt.Status);
+            Assert.Equal(BookingStatus.Confirmed, booking.Status);
         }
         [Fact]
         public void Reject_PendingBooking_ShouldHaveProcessedAt()
         {
             //Arrange
             var eventId = Guid.NewGuid();
-            var evt = new Booking(eventId);
+            var booking = new Booking(eventId, Guid.NewGuid());
             //Act
-            evt.Reject();
+            booking.Reject();
             //Assert
-            Assert.NotNull(evt.ProcessedAt);
+            Assert.NotNull(booking.ProcessedAt);
         }
         [Fact]
         public void Reject_PendingBooking_ShouldBeRejected()
         {
             //Arrange
             var eventId = Guid.NewGuid();
-            var evt = new Booking(eventId);
+            var userId = Guid.NewGuid();
+            var booking = new Booking(eventId, userId);
             //Act
-            evt.Reject();
+            booking.Reject();
             //Assert
-            Assert.Equal(BookingStatus.Rejected, evt.Status);
+            Assert.Equal(BookingStatus.Rejected, booking.Status);
         }
         [Fact]
         public void BookingFullContructor_ProcessedAtAndPending_ShouldThrowArgumentException()
         {
             //Arrange
-            var bookingId= Guid.NewGuid();
-            var utcNow= DateTime.UtcNow;
+            var bookingId = Guid.NewGuid();
+            var utcNow = DateTime.UtcNow;
             var eventId = Guid.NewGuid();
+            var userId = Guid.NewGuid();
             var createdAt = utcNow.AddMinutes(-1);
             var processedAt = utcNow;
             var status = BookingStatus.Pending;
             //Act 
-            var ex = Assert.Throws<ArgumentException>(() => new Booking(bookingId, status, eventId, createdAt, processedAt));
+            var ex = Assert.Throws<ArgumentException>(() => new Booking(bookingId, status, eventId, userId, createdAt, processedAt));
             //Assert
             Assert.Equal("status", ex.ParamName);
         }
@@ -102,8 +108,9 @@ namespace EventManagement.Tests
             var createdAt = utcNow;
             var processedAt = utcNow.AddMinutes(-1);
             var status = BookingStatus.Confirmed;
+            var userId = Guid.NewGuid();
             //Act  
-            var ex = Assert.Throws<ArgumentException>(() => new Booking(bookingId, status, eventId, createdAt, processedAt));
+            var ex = Assert.Throws<ArgumentException>(() => new Booking(bookingId, status, eventId, userId, createdAt, processedAt));
             //Assert
             Assert.Equal("processedAt", ex.ParamName);
         }
@@ -115,18 +122,32 @@ namespace EventManagement.Tests
             var bookingId = Guid.NewGuid();
             var utcNow = DateTime.UtcNow;
             var eventId = Guid.NewGuid();
+            var userId = Guid.NewGuid();
             var createdAt = utcNow;
             var processedAt = utcNow.AddMinutes(1);
             var status = BookingStatus.Confirmed;
             //Act  
-            var booking= new Booking(bookingId, status, eventId, createdAt, processedAt);
+            var booking = new Booking(bookingId, status, eventId, userId, createdAt, processedAt);
             //Assert
-            Assert.NotEqual(Guid.Empty,booking.EventId);
+            Assert.NotEqual(Guid.Empty, booking.EventId);
             Assert.NotEqual(Guid.Empty, booking.Id);
             Assert.NotEqual(DateTime.MinValue, booking.CreatedAt);
-            Assert.Equal(status,booking.Status);
+            Assert.Equal(status, booking.Status);
             Assert.NotNull(booking.ProcessedAt);
 
+        }
+        [Fact]
+        public void Cancel_Booking_ShouldHaveCancelledStatus()
+        {
+            //Arrange
+            var eventId = Guid.NewGuid();
+            var userId = Guid.NewGuid();
+
+            var booking = new Booking(eventId, userId);
+            //Act
+            booking.Cancel();
+            //Assert
+            Assert.Equal(BookingStatus.Cancelled, booking.Status);
         }
     }
 }

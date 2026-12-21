@@ -70,47 +70,65 @@ namespace EventManagement.WebApi.Filters
 
             switch (context.Exception)
             {
-                case EventNoAvailableSeatsException enase:
-                    _logger.LogWarning(enase, "Event No Available Seats Exception, EventId={EventId}, Method={Method}, Path={Path}",
-                        enase.EventId,
-                        httpContext.Request.Method,
-                        httpContext.Request.Path);
-                    HandleProblemDetail(context, StatusCodes.Status409Conflict, "Conflict", enase.Message);
+                case EventBusinessException ebe:
+                    _logger.LogWarning(ebe, "Event Business Exception, Code={Code}, Method={Method}, Path={Path}", ebe.Code, httpContext.Request.Method, httpContext.Request.Path);
+
+                    var statusCodeByEventErrorCode = ebe.Code switch
+                    {
+                        EventBusinessErrorCode.NotFound => StatusCodes.Status404NotFound,
+                        EventBusinessErrorCode.AlreadyStarted => StatusCodes.Status400BadRequest,
+                        EventBusinessErrorCode.HasNoAvailableSeats => StatusCodes.Status409Conflict,
+                        _ => StatusCodes.Status400BadRequest
+                    };
+                    HandleProblemDetail(context, statusCodeByEventErrorCode, "Event Business Exception", ebe.Message);
+
                     break;
 
-                case EventNotFoundedException enf:
-                    _logger.LogWarning(enf, "Event not founded exception, EventId={EventId}, Method={Method}, Path={Path}",
-                        enf.EventId,
-                        httpContext.Request.Method,
-                        httpContext.Request.Path);
-                    HandleProblemDetail(context, StatusCodes.Status404NotFound, "Not Found", enf.Message);
+                case UserBusinessException ube:
+                    _logger.LogWarning(ube, "User Business Exception, Code={Code}, Method={Method}, Path={Path}", ube.Code, httpContext.Request.Method, httpContext.Request.Path);
+
+                    var statusCodeByUserErrorCode = ube.Code switch
+                    {
+                        UserBuisnessErorCode.NotFound => StatusCodes.Status404NotFound,
+                        UserBuisnessErorCode.NotUnique => StatusCodes.Status409Conflict,
+                        UserBuisnessErorCode.InvalidCredentials => StatusCodes.Status400BadRequest,
+                        UserBuisnessErorCode.BookingLimit => StatusCodes.Status409Conflict,
+
+                        _ => StatusCodes.Status400BadRequest
+                    };
+                    HandleProblemDetail(context, statusCodeByUserErrorCode, "User Business Exception", ube.Message);
+
                     break;
-                case BookingNotFoundedException bnf:
-                    _logger.LogWarning(bnf, "Booking not founded exception, BookingId={BookingId}, Method={Method}, Path={Path}",
-                         bnf.BookingId,
-                         httpContext.Request.Method,
-                         httpContext.Request.Path);
-                    HandleProblemDetail(context, StatusCodes.Status404NotFound, "Not Found", bnf.Message);
-                    break;
+
                 case BookingBusinessException bbe:
+                    _logger.LogWarning(bbe, "Booking Business Exception, Code={Code}, Method={Method}, Path={Path}", bbe.Code, httpContext.Request.Method, httpContext.Request.Path);
+
+                    var statusCodeByBookingErrorCode = bbe.Code switch
                     {
-                        _logger.LogWarning(bbe, "Booking Business Exception, Method={Method}, Path={Path}",
-                          httpContext.Request.Method,
-                          httpContext.Request.Path);
-                        HandleProblemDetail(context, StatusCodes.Status400BadRequest, "Booking operation is not allowed", bbe.Message);
-                        break;
-                    }
-                case ArgumentNullException ane:
-                    {
+                        BookingBusinessErrorCode.NotFound => StatusCodes.Status404NotFound,
+                        BookingBusinessErrorCode.PermissionDenied => StatusCodes.Status403Forbidden,
+          
+                         _ => StatusCodes.Status400BadRequest
+                    };
+                    HandleProblemDetail(context, statusCodeByBookingErrorCode, "Booking Business Exception", bbe.Message);
+
+                    break;
+                case ArgumentNullException ane:                  
                         _logger.LogWarning(ane, "Argument null exception, ParamName={ParamName}, Method={Method}, Path={Path}",
                             ane.ParamName,
                             httpContext.Request.Method,
                             httpContext.Request.Path);
                         HandleProblemDetail(context, StatusCodes.Status400BadRequest, "Argument is null", ane.Message);
                         break;
+                case ArgumentException ae:
+                    _logger.LogWarning(ae, "Argument Exception, ParamName={ParamName}, Method={Method}, Path={Path}", ae.ParamName,
+                            httpContext.Request.Method,
+                            httpContext.Request.Path);
+                    HandleProblemDetail(context, StatusCodes.Status400BadRequest, "Argument Exception", ae.Message);
+                    break;
 
 
-                    }
+
                 case ValidationException ve:
                     _logger.LogWarning(ve, "Validation exception, Method={Method}, Path={Path}",
                          httpContext.Request.Method,

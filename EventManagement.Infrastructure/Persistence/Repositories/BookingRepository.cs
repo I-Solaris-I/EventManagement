@@ -27,9 +27,9 @@ namespace EventManagement.Infrastructure.Persistence.Repositories
             return await _context.Bookings.Where(a => a.Status == BookingStatus.Pending).ToListAsync(ct);
         }
 
-        public async Task<bool> IsExistAsync(Guid id, CancellationToken ct = default)
+        public async Task<bool> IsExistsAsync(Guid id, CancellationToken ct = default)
         {
-            return await _context.Bookings.AnyAsync(a => a.Id == id);
+            return await _context.Bookings.AnyAsync(a => a.Id == id, ct);
         }
         public void Add(Booking data)
         {
@@ -47,6 +47,12 @@ namespace EventManagement.Infrastructure.Persistence.Repositories
         public void Update(Booking data)
         {
             _context.Bookings.Update(data);
+        }
+
+        public async Task<int> GetUserActiveBookingCount(Guid userId, CancellationToken ct = default)
+        {
+            var utcNow = DateTime.UtcNow;
+            return await _context.Bookings.CountAsync(a => a.UserId == userId && (a.Status == BookingStatus.Pending || a.Status == BookingStatus.Confirmed) && a.Event.StartAt >= utcNow, ct);
         }
     }
 }

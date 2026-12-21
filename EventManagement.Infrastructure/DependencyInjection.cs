@@ -1,7 +1,9 @@
 
 using EventManagement.Application.Abstractions.Persistence.Repositories;
+using EventManagement.Application.Abstractions.Services;
 using EventManagement.Infrastructure.Persistence;
 using EventManagement.Infrastructure.Persistence.Repositories;
+using EventManagement.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,9 +18,12 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork>(services => services.GetRequiredService<AppDbContext>());
 
 
+        services.AddScoped<ITokenService, JwtTokenService>();
+        services.AddScoped<IPasswordHasher, PasswordHasher>();
 
         services.AddScoped<IAsyncEventRepository, EventRepository>();
         services.AddScoped<IAsyncBookingRepository, BookingRepository>();
+        services.AddScoped<IAsyncUserRepository, UserRepository>();
 
         return services;
     }

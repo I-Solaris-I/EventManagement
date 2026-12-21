@@ -13,12 +13,13 @@ namespace EventManagement.Tests
 
         CreateEventDTOValidation validatorCE;
         UpdateEventDTOValidation validatorUE;
-
+        RegisterDTOValidation validatorR;
         public ValidatorTests()
         {
             validatorEF = new();
             validatorCE = new();
             validatorUE = new();
+            validatorR = new();
 
         }
 
@@ -84,7 +85,7 @@ namespace EventManagement.Tests
             var title = "Новое мероприятие";
             var startAt = DateTime.MinValue;
             var endAt = DateTime.Parse("2026-03-05");
-            var model = new CreateEventDTO(title, startAt, endAt,10);
+            var model = new CreateEventDTO(title, startAt, endAt, 10);
             //Act
             var result = validatorCE.TestValidate(model);
             //Assert
@@ -96,7 +97,7 @@ namespace EventManagement.Tests
         public void CreateUpdateEventDTO_CorrectValues_ShouldNotHaveAnyValidationError()
         {
             //Arrange
-            var model = new CreateEventDTO("Новое мероприятие", DateTime.Parse("2025-03-04"), DateTime.Parse("2025-03-05"),10);
+            var model = new CreateEventDTO("Новое мероприятие", DateTime.Parse("2025-03-04"), DateTime.Parse("2025-03-05"), 10);
             //Act
             var result = validatorCE.TestValidate(model);
             //Assert
@@ -175,6 +176,38 @@ namespace EventManagement.Tests
             //Assert
             result.ShouldNotHaveAnyValidationErrors();
 
+        }
+
+        [Theory]
+        [Trait("Category", nameof(RegisterDTO))]
+        [InlineData("")]
+        [InlineData(null)]
+
+        public void RegisterDTO_EmptyLogin_ShouldHaveValidationError(string? login)
+        {
+
+            //Arrange
+
+            var model = new RegisterDTO(login!, "pas");
+            //Act
+            var result = validatorR.TestValidate(model);
+            //Assert
+            result.ShouldHaveValidationErrorFor(a => a.Login);
+        }
+        [Theory]
+        [Trait("Category", nameof(RegisterDTO))]
+        [InlineData("")]
+        [InlineData(null)]
+        public void RegisterDTO_EmptyPassword_ShouldHaveValidationError(string? password)
+        {
+
+            //Arrange
+
+            var model = new RegisterDTO("login", password!);
+            //Act
+            var result = validatorR.TestValidate(model);
+            //Assert
+            result.ShouldHaveValidationErrorFor(a => a.Password);
         }
     }
 }

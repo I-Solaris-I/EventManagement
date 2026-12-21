@@ -53,13 +53,15 @@ namespace EventManagement.Tests
 
         CancellationToken ct => TestContext.Current.CancellationToken;
         [Fact]
-        public async Task CreateBookingAsync_TwentyConcurrentCallsForTenSeats_TenSucceedAndTenFailWithNoSeats()
+        public async Task CreateBookingAsync_TenConcurrentCallsForFiveSeats_FiveSucceedAndFiveFailWithNoSeats()
         {
-            var guid = await _eventService.CreateEventAsync(new CreateEventDTO("Новое мероприятие", DateTime.UtcNow.AddDays(5), DateTime.UtcNow.AddDays(6), 10), TestContext.Current.CancellationToken);
+            var seatsCount = 5;
+            var bookingCount = 10;
+            var eventId = await _eventService.CreateEventAsync(new CreateEventDTO("Новое мероприятие", DateTime.UtcNow.AddDays(5), DateTime.UtcNow.AddDays(6), seatsCount), TestContext.Current.CancellationToken);
+            var userId = Guid.NewGuid();
 
 
-
-            var tasks = Enumerable.Range(1, 20).Select(elem => Task.Run(() => _bookingService.CreateBookingAsync(guid, default), default)).ToList();
+            var tasks = Enumerable.Range(1, bookingCount).Select(elem => Task.Run(() => _bookingService.CreateBookingAsync(eventId, userId, ct), ct)).ToList();
             Task all = Task.WhenAll(tasks);
             try
             {
@@ -79,20 +81,22 @@ namespace EventManagement.Tests
             var cmlQty = tasks.Count(a => a.IsCompletedSuccessfully);
             var faultedQty = tasks.Count(a => a.IsFaulted);
             var exseptions = tasks.Where(a => a.IsFaulted).Select(a => a.Exception!.InnerException).ToList();
-            Assert.Equal(10, cmlQty);
-            Assert.Equal(0, (await _eventRepository.GetByIdAsync(guid, ct))!.AvailableSeats);
+            Assert.Equal(bookingCount-seatsCount, cmlQty);
+            Assert.Equal(0, (await _eventRepository.GetByIdAsync(eventId, ct))!.AvailableSeats);
             Assert.Equal(tasks.Count, cmlQty + faultedQty);
             Assert.All(exseptions, ex => Assert.IsType<EventNoAvailableSeatsException>(ex));
         }
 
         [Fact]
-        public async Task CreateBookingAsync_WhenTenConcurrentRequests_CreatesTenUniqueBookings()
+        public async Task CreateBookingAsync_WhenFiveConcurrentRequests_CreatesFiveUniqueBookings()
         {
+            var seatsCount = 5;
+            var bookingCount = 5;
 
-            var guid = await _eventService.CreateEventAsync(new CreateEventDTO("Новое мероприятие", DateTime.UtcNow.AddDays(5), DateTime.UtcNow.AddDays(6), 10), TestContext.Current.CancellationToken);
+            var eventId = await _eventService.CreateEventAsync(new CreateEventDTO("Новое мероприятие", DateTime.UtcNow.AddDays(5), DateTime.UtcNow.AddDays(6), seatsCount), TestContext.Current.CancellationToken);
+            var userId = Guid.NewGuid();
 
-
-            var tasks = Enumerable.Range(1, 10).Select(elem => Task.Run(() => _bookingService.CreateBookingAsync(guid, ct), ct)).ToList();
+            var tasks = Enumerable.Range(1, bookingCount).Select(elem => Task.Run(() => _bookingService.CreateBookingAsync(eventId, userId, ct), ct)).ToList();
             var all = Task.WhenAll(tasks);
             BookingDTO[] bookings = Array.Empty<BookingDTO>();
             try
@@ -113,8 +117,8 @@ namespace EventManagement.Tests
 
             var cmlQty = tasks.Count(a => a.IsCompletedSuccessfully);
             var ids = bookings.Select(a => a.Id).Distinct().ToHashSet();
-            Assert.Equal(10, cmlQty);
-            Assert.Equal(10, ids.Count);
+            Assert.Equal(bookingCount, cmlQty);
+            Assert.Equal(bookingCount, ids.Count);
         }
 
         public void Dispose()
