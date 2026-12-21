@@ -1,15 +1,19 @@
 
 using EventManagement.Application;
-using EventManagement.Infrastructure;
-using EventManagement.Infrastructure.Persistence;
+using EventManagement.Application.DTOs;
 using EventManagement.Domain.Entities;
+using EventManagement.Infrastructure;
+using EventManagement.Infrastructure.Models;
+using EventManagement.Infrastructure.Persistence;
+using EventManagement.WebApi.Filters;
+using EventManagement.WebApi.Middlewares;
+using EventManagement.WebApi.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Reflection;
-using EventManagement.Application.DTOs;
-using EventManagement.WebApi.Filters;
-using EventManagement.WebApi.Services;
-using EventManagement.WebApi.Middlewares;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseDefaultServiceProvider(options =>
@@ -27,6 +31,7 @@ builder.Services.AddEndpointsApiExplorer();
 // Стандартизация ответов
 builder.Services.AddProblemDetails();
 
+builder.Services.AddRouting(options => options.LowercaseUrls = true);
 builder.Services.AddSwaggerGen(opt =>
 {
     opt.SwaggerDoc("v1", new OpenApiInfo { Title = "EventManagement API", Version = "v1" });
@@ -34,6 +39,18 @@ builder.Services.AddSwaggerGen(opt =>
     opt.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, $"{Assembly.GetAssembly(typeof(BookingStatus))!.GetName().Name}.xml"));
     opt.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, $"{Assembly.GetAssembly(typeof(BookingDTO))!.GetName().Name}.xml"));
 
+    opt.AddSecurityDefinition(JwtBearerDefaults.AuthenticationScheme, new OpenApiSecurityScheme
+    {
+
+        Name = "Authorization",
+        Description = "Введите Jwt - токен",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.Http,
+        Scheme = JwtBearerDefaults.AuthenticationScheme,
+        BearerFormat = "Jwt"
+    });
+     opt.OperationFilter<AuthorizeOperationFilter>();
+    opt.SchemaFilter<EnumSchemaFilter>();
 
 });
 
@@ -47,9 +64,28 @@ builder.Services.AddControllers(options =>
     options.SuppressModelStateInvalidFilter = false;
 });
 builder.Services.AddHostedService<BookingBackgroundService>();
+builder.Services.AddOptions<JwtOptions>().BindConfiguration("JwtOptions");
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, (options) =>
+{
+    var jwtSection = builder.Configuration.GetSection("JwtOptions");
+
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidIssuer = jwtSection["Issuer"],
+        ValidateAudience = true,
+        ValidAudience = jwtSection["Audience"],
+        ValidateLifetime = true,
+        ClockSkew = TimeSpan.Zero,
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Convert.FromBase64String(jwtSection["SecretKey"]!))
+
+    };
+
+});
 
 
 var app = builder.Build();
@@ -67,13 +103,17 @@ if (!app.Environment.IsDevelopment())
 }
 app.UseRouting();
 
+app.UseAuthentication();
+app.UseAuthorization();
+
+
+app.MapControllers();
+
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate();
 }
-
-app.MapControllers();
 
 app.Run();
 // Не удалять! Без этого тесты не будут работать корректно
