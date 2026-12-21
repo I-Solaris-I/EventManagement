@@ -60,30 +60,9 @@ namespace EventManagement.WebApi.Services
 
             await using var scope = _scopeFactory.CreateAsyncScope();
 
-            var bookingRepository = scope.ServiceProvider.GetRequiredService<IAsyncBookingRepository>();
             var bookingService = scope.ServiceProvider.GetRequiredService<IBookingService>();
 
-
-            var pendingBookings = (await bookingRepository.GetPendingAsync(stoppingToken)).Select(a => a.Id).ToArray();
-            var tasks = pendingBookings.Select(async (bId) =>
-            {
-                try
-                {
-                    _logger.LogInformation("{BookingId} начало обработки {DateTime}", bId, DateTime.Now);
-
-                    var updBooking = await bookingService.ProcessPendingBookingAsync(bId, stoppingToken);
-                    _logger.LogInformation("Cтатус брони {BookingId} изменён на {Status}", bId, updBooking.Status);
-
-                }
-                catch (OperationCanceledException) { }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-
-                    _logger.LogError(ex, "Исключение при обработке брони {BookingId}", bId);
-
-                }
-            });
-            await Task.WhenAll(tasks);
+            await bookingService.ProcessPendingBookingsAsync(stoppingToken);
         }
     }
 }

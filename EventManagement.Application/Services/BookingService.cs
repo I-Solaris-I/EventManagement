@@ -98,6 +98,30 @@ namespace EventManagement.Application.Services
                 throw;
             }
         }
+
+
+        /// <inheritdoc path="summary|param|returns"/>
+        public async Task ProcessPendingBookingsAsync(CancellationToken ct = default)
+        {
+            try
+            {
+                var bookings = await _repositoryBooking.GetPendingAsync(ct);
+                var tasks = bookings.Select(booking => ProcessPendingBookingAsync(booking.Id, ct));
+                await Task.WhenAll(tasks);
+            }
+            catch (OperationCanceledException)
+            {
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Исключение при обработке бронирований");
+
+        }
+        }
+
+
+
         private const int _delayApiSec = 2;
 
         /// <inheritdoc path="summary|param|returns"/>
@@ -106,8 +130,10 @@ namespace EventManagement.Application.Services
         /// <exception cref="InvalidOperationException"></exception>
         public async Task<BookingDTO> ProcessPendingBookingAsync(Guid bookingId, CancellationToken ct = default)
         {
-            _logger.LogInformation($"Вызван метод {nameof(ProcessPendingBookingAsync)}");
+            _logger.LogInformation("Бронь {BookingId}, начало обработки в {DateTime}", bookingId, DateTime.Now);
+
             await Task.Delay(TimeSpan.FromSeconds(_delayApiSec), ct);
+
             await _bookingSemaphore.WaitAsync(ct);
             Booking? booking = null;
             Event? evt = null;
@@ -123,12 +149,14 @@ namespace EventManagement.Application.Services
                 evt = await _repositoryEvent.GetByIdAsync(booking.EventId, ct);
                 if (evt == null)
                 {
+                    _logger.LogWarning("Мероприятие {EventId} не найдено, бронь {bookingId} будет отклонена", booking.EventId, booking.Id);
                     booking.Reject();
                     _repositoryBooking.Update(booking);
                     _logger.LogWarning("Мероприятие {EventId} не найдено, бронь {bookingId} отменена", booking?.EventId, booking?.Id);
                 }
                 else if (evt.StartAt <= DateTime.UtcNow)
                 {
+                    _logger.LogWarning("Мероприятие {EventId} уже началось, бронь {bookingId} будет отклонена", booking.EventId, booking.Id);
                     booking.Reject();
                     _repositoryBooking.Update(booking);
 
@@ -144,33 +172,56 @@ namespace EventManagement.Application.Services
                     _repositoryBooking.Update(booking);
 
                 }
+
                 await _uow.SaveChangesAsync(ct);
 
-                return BookingDTO.GetModel(booking!);
+                _logger.LogInformation("Cтатус брони {BookingId} для мероприятия {eventId} изменён на {Status}", bookingId, booking.EventId, booking!.Status);
+
 
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
-                _logger.LogInformation($"Метод {nameof(ProcessPendingBookingAsync)} отменён");
-                throw;
+
             }
             catch (BookingBusinessException)
             {
                 throw;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                try
+            {
+                    booking = await _repositoryBooking.GetByIdAsync(bookingId, ct);
                 if (booking != null)
                 {
                     booking.Reject();
                     _repositoryBooking.Update(booking);
 
-                }
+
+                        evt = await _repositoryEvent.GetByIdAsync(booking.EventId, ct);
                 if (evt != null)
                 {
                     evt.ReleaseSeats();
                     _repositoryEvent.Update(evt);
 
+                        }
+                    }
+                    await _uow.SaveChangesAsync(ct);
+                    _logger.LogError(ex, "Бронь {BookingId} для мероприятия {eventId} отклонена из-за ошибки", bookingId, evt!.Id);
+                }
+                catch (Exception ex2)
+                {
+                    _logger.LogError(ex2, "Ошибка отклонения брони {BookingId} после ошибки", bookingId);
+
+                }
+            }
+
+            finally
+            {
+                _logger.LogInformation("Бронь {BookingId}, окончание обработки в {DateTime}", bookingId, DateTime.Now);
+
+                _bookingSemaphore.Release();
+            }
                 }
                 await _uow.SaveChangesAsync(ct);
                 throw;

@@ -22,13 +22,19 @@ namespace EventManagement.Application.Abstractions.Services
         /// <returns></returns>
         Task<BookingDTO> GetBookingByIdAsync(Guid bookingId, CancellationToken ct = default);
         /// <summary>
-        /// Обработка созданной брони
+        /// Обработка брони в статусе Pending
         /// </summary>
         /// <param name="bookingId">Идентификатор брони</param>
         /// <param name="ct">Токен отмены</param>
         /// <returns></returns>
 
-        Task<BookingDTO> ProcessPendingBookingAsync(Guid bookingId, CancellationToken ct = default);
+        Task ProcessPendingBookingAsync(Guid bookingId, CancellationToken ct = default);
+        /// <summary>
+        /// Обработка броней в статусе Pending
+        /// </summary>
+        /// <param name="ct"></param>
+        /// <returns></returns>
+        Task ProcessPendingBookingsAsync(CancellationToken ct = default);
 
     }
 }
