@@ -90,7 +90,7 @@ namespace EventManagement.Infrastructure.Persistence.Repositories
             return await _context.Events.FindAsync([id], ct);
         }
 
-        public async Task<bool> IsExistAsync(Guid id, CancellationToken ct = default)
+        public async Task<bool> IsExistsAsync(Guid id, CancellationToken ct = default)
         {
             return await _context.Events.AnyAsync(a => a.Id == id, ct);
         }

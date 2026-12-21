@@ -62,7 +62,7 @@ namespace EventManagement.Application.Services
             return newEvent.Id;
         }
         /// <inheritdoc path="summary|param|returns"/>
-        /// <exception cref="EventNotFoundedException"></exception>
+        /// <exception cref="EventNotFoundException"></exception>
         /// <exception cref="ValidationException"></exception>
         public async Task UpdateEventAsync(Guid id, UpdateEventDTO model, CancellationToken ct = default)
         {
@@ -74,7 +74,7 @@ namespace EventManagement.Application.Services
             if (!result.IsValid) throw new ValidationException(result.Errors);
 
             var evt = await _repository.GetByIdAsync(id, ct);
-            if (evt == null) throw new EventNotFoundedException(id);
+            if (evt == null) throw new EventNotFoundException(id);
 
             evt.UpdateEvent(model.Title, model.StartAt, model.EndAt, model.Description);
             _repository.Update(evt);
@@ -114,23 +114,23 @@ namespace EventManagement.Application.Services
 
 
         /// <inheritdoc path="summary|param|returns"/>
-        /// <exception cref="EventNotFoundedException"></exception>
+        /// <exception cref="EventNotFoundException"></exception>
         public async Task<EventDTO> GetEventByIdAsync(Guid id, CancellationToken ct = default)
         {
             _logger.LogInformation($"Вызван метод {nameof(GetEventByIdAsync)}");
 
             var evt = await _repository.GetByIdAsync(id, ct);
-            if (evt == null) throw new EventNotFoundedException(id);
+            if (evt == null) throw new EventNotFoundException(id);
             _logger.LogInformation($"Мероприятие с {evt.Id} получено");
             return EventDTO.GetModel(evt);
         }
 
         /// <inheritdoc path="summary|param|returns"/>
-        /// <exception cref="EventNotFoundedException"></exception>
+        /// <exception cref="EventNotFoundException"></exception>
         public async Task RemoveEventAsync(Guid id, CancellationToken ct = default)
         {
             _logger.LogInformation($"Вызван метод {nameof(RemoveEventAsync)}");
-            if (!await _repository.IsExistAsync(id, ct)) throw new EventNotFoundedException(id);
+            if (!await _repository.IsExistsAsync(id, ct)) throw new EventNotFoundException(id);
             _repository.Remove(id);
             await _uow.SaveChangesAsync(ct);
             _logger.LogInformation($"Мероприятие с {id} удалено");

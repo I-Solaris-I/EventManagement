@@ -33,7 +33,7 @@ namespace EventManagement.Application.Services
             _uow = uow;
         }
         /// <inheritdoc path="summary|param|returns"/>
-        /// <exception cref="EventNotFoundedException"></exception>
+        /// <exception cref="EventNotFoundException"></exception>
         /// <exception cref="EventNoAvailableSeatsException"></exception>
         /// <exception cref="BookingBusinessException"></exception>
         public async Task<BookingDTO> CreateBookingAsync(Guid eventId, CancellationToken ct = default)
@@ -47,8 +47,9 @@ namespace EventManagement.Application.Services
                 try
                 {
                     var evt = await _repositoryEvent.GetByIdAsync(eventId, ct);
-                    if (evt == null) throw new EventNotFoundedException(eventId);
+                    if (evt == null) throw new EventNotFoundException(eventId);
                     if (evt.StartAt <= DateTime.UtcNow) throw new BookingBusinessException("Невозможно создать бронь для мероприятия, которое началось");
+                    if (evt.StartAt <= DateTime.UtcNow) throw new EventAlreadyStartedException(eventId);
                     if (!evt.TryReserveSeats())
                         throw new EventNoAvailableSeatsException(eventId);
                     _repositoryEvent.Update(evt);
@@ -74,7 +75,7 @@ namespace EventManagement.Application.Services
         }
 
         /// <inheritdoc path="summary|param|returns"/>
-        /// <exception cref="BookingNotFoundedException"></exception>
+        /// <exception cref="BookingNotFoundException"></exception>
         public async Task<BookingDTO> GetBookingByIdAsync(Guid bookingId, CancellationToken ct = default)
         {
             try
@@ -85,7 +86,7 @@ namespace EventManagement.Application.Services
 
                 var booking = await _repositoryBooking.GetByIdAsync(bookingId, ct);
 
-                if (booking == null) throw new BookingNotFoundedException(bookingId);
+                if (booking == null) throw new BookingNotFoundException(bookingId);
 
                 _logger.LogInformation($"Получена бронь с Id {booking.Id}, статус: {booking.Status.ToString()}");
 
@@ -124,11 +125,11 @@ namespace EventManagement.Application.Services
 
         private const int _delayApiSec = 2;
 
+
         /// <inheritdoc path="summary|param|returns"/>
-        /// <exception cref="BookingNotFoundedException"></exception>
-        /// <exception cref="BookingBusinessException"></exception>
-        /// <exception cref="InvalidOperationException"></exception>
-        public async Task<BookingDTO> ProcessPendingBookingAsync(Guid bookingId, CancellationToken ct = default)
+        /// <exception cref="BookingNotFoundException"></exception>
+        /// <exception cref="BookingInvalidStatusException"></exception>
+        public async Task ProcessPendingBookingAsync(Guid bookingId, CancellationToken ct = default)
         {
             _logger.LogInformation("Бронь {BookingId}, начало обработки в {DateTime}", bookingId, DateTime.Now);
 
@@ -140,8 +141,8 @@ namespace EventManagement.Application.Services
             try
             {
 
-                booking = await _repositoryBooking.GetByIdAsync(bookingId, ct);
-                if (booking == null) throw new BookingNotFoundedException(bookingId);
+                booking = await _repositoryBooking.GetByIdAsync(bookingId, ct) ?? throw new BookingNotFoundException(bookingId);
+                if (booking.Status != BookingStatus.Pending) throw new BookingInvalidStatusException(bookingId, booking.Status, [BookingStatus.Pending]);
 
 
                 if (booking.Status != BookingStatus.Pending) throw new BookingBusinessException($"Метод обрабатывает только бронирования в статусе {BookingStatus.Pending.ToString()}");

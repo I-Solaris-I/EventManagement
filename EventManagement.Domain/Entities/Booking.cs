@@ -32,9 +32,18 @@ namespace EventManagement.Domain.Entities
         /// </summary>
         public DateTime? ProcessedAt { get; private set; }
         /// <summary>
+        /// Идентификатор пользователя-создателя
+        /// </summary>
+        public Guid? UserId { get; private set; }
+
+        /// <summary>
         /// Ссылка на мероприятие, для которого создана бронь
         /// </summary>
         public virtual Event Event { get; private set; } = null!;
+        /// <summary>
+        /// Ссылка на пользователя - создателя мероприятия
+        /// </summary>
+        public virtual User? User { get; private set; }
 
         private Booking()
         {
@@ -49,6 +58,15 @@ namespace EventManagement.Domain.Entities
             Status = BookingStatus.Confirmed;
             ProcessedAt = DateTime.UtcNow;
         }
+
+        /// <summary>
+        /// Отмена брони пользователем
+        /// </summary>
+        public void Cancel()
+        {
+            Status = BookingStatus.Cancelled;
+        }
+
         /// <summary>
         /// Отклонение брони
         /// </summary>
@@ -61,23 +79,28 @@ namespace EventManagement.Domain.Entities
         /// Создание брони
         /// </summary>
         /// <param name="eventId"></param>
-        public Booking(Guid eventId)
+        /// <param name="userId"></param>
+
+        public Booking(Guid eventId, Guid userId)
         {
             Id = Guid.NewGuid();
             EventId = eventId;
             Status = BookingStatus.Pending;
             CreatedAt = DateTime.UtcNow;
+            UserId = userId;
         }
         /// <summary>
-        /// Конструктор для генерации
+        /// Конструктор для генерации (и тестов)
         /// </summary>
         /// <param name="id"></param>
         /// <param name="status"></param>
         /// <param name="eventId"></param>
+        /// <param name="userId"></param>
+
         /// <param name="createdAt"></param>
         /// <param name="processedAt"></param>
         /// <exception cref="ArgumentException"></exception>
-        public Booking(Guid id, BookingStatus status, Guid eventId, DateTime createdAt, DateTime? processedAt = null)
+        public Booking(Guid id, BookingStatus status, Guid eventId, Guid userId, DateTime createdAt, DateTime? processedAt = null)
         {
             if (processedAt.HasValue)
             {
@@ -95,6 +118,7 @@ namespace EventManagement.Domain.Entities
             Status = status;
             CreatedAt = createdAt;
             ProcessedAt = processedAt;
+            UserId = userId;
         }
     }
 
@@ -114,7 +138,10 @@ namespace EventManagement.Domain.Entities
         /// <summary>
         /// Бронь отклонена
         /// </summary>
-        Rejected
-
+        Rejected,
+        /// <summary>
+        /// Бронь отменена пользователем/администратором
+        /// </summary>
+        Cancelled
     }
 }
