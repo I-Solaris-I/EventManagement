@@ -8,19 +8,32 @@ namespace EventManagement.Application.Abstractions.Services
     public interface IBookingService
     {
         /// <summary>
+        /// Удаление брони
+        /// </summary>
+        /// <param name="bookingId"></param>
+        /// <param name="userId">Идентификатор пользователя</param>
+        /// <param name="isAdmin">Является ли пользователь администратором</param>
+        /// <param name="ct"></param>
+        /// <returns></returns>
+        Task CancelBookingAsync(Guid bookingId, Guid userId, bool isAdmin, CancellationToken ct=default);
+
+        /// <summary>
         /// Создание новой брони мероприятия
         /// </summary>
         /// <param name="eventId">Идентификатор мероприятия</param>
+        /// <param name="userId">Идентификатор пользователя</param>
+
         /// <param name="ct">Токен отмены</param>
         /// <returns></returns>
-        Task<BookingDTO> CreateBookingAsync(Guid eventId, CancellationToken ct = default);
+        Task<BookingDTO> CreateBookingAsync(Guid eventId, Guid userId, CancellationToken ct = default);
         /// <summary>
         /// Получить бронирование по идентификатору
         /// </summary>
         /// <param name="bookingId">Идентификатор брони</param>
+        /// <param name="userId">Идентификатор пользователя</param>
         /// <param name="ct">Токен отмены</param>
         /// <returns></returns>
-        Task<BookingDTO> GetBookingByIdAsync(Guid bookingId, CancellationToken ct = default);
+        Task<BookingDTO> GetBookingByIdAsync(Guid bookingId, Guid userId, CancellationToken ct = default);
         /// <summary>
         /// Обработка брони в статусе Pending
         /// </summary>

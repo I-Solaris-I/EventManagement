@@ -12,6 +12,10 @@ namespace EventManagement.Application.Services
     /// </summary>
     public class BookingService : IBookingService
     {
+        /// <summary>
+        /// Максимальное количество активных бронирований на 1 пользователя
+        /// </summary>
+        public const int MAX_COUNT_ACTIVE_BY_USER = 10;
         private readonly static SemaphoreSlim _bookingSemaphore = new(1, 1);
         private readonly IAsyncBookingRepository _repositoryBooking;
         private readonly IAsyncEventRepository _repositoryEvent;
@@ -34,9 +38,9 @@ namespace EventManagement.Application.Services
         }
         /// <inheritdoc path="summary|param|returns"/>
         /// <exception cref="EventNotFoundException"></exception>
+        /// <exception cref="UserBookingLimitException"></exception>
         /// <exception cref="EventNoAvailableSeatsException"></exception>
-        /// <exception cref="BookingBusinessException"></exception>
-        public async Task<BookingDTO> CreateBookingAsync(Guid eventId, CancellationToken ct = default)
+        public async Task<BookingDTO> CreateBookingAsync(Guid eventId, Guid userId, CancellationToken ct = default)
         {
             try
             {
@@ -48,12 +52,15 @@ namespace EventManagement.Application.Services
                 {
                     var evt = await _repositoryEvent.GetByIdAsync(eventId, ct);
                     if (evt == null) throw new EventNotFoundException(eventId);
-                    if (evt.StartAt <= DateTime.UtcNow) throw new BookingBusinessException("Невозможно создать бронь для мероприятия, которое началось");
+
+                    var countActive = await _repositoryBooking.GetUserActiveBookingCount(userId, ct);
+
+                    if (countActive >= MAX_COUNT_ACTIVE_BY_USER) throw new UserBookingLimitException(userId, MAX_COUNT_ACTIVE_BY_USER);
                     if (evt.StartAt <= DateTime.UtcNow) throw new EventAlreadyStartedException(eventId);
                     if (!evt.TryReserveSeats())
                         throw new EventNoAvailableSeatsException(eventId);
                     _repositoryEvent.Update(evt);
-                    booking = new Booking(eventId);
+                    booking = new Booking(eventId, userId);
                     _repositoryBooking.Add(booking);
                     await _uow.SaveChangesAsync(ct);
                 }
@@ -76,13 +83,11 @@ namespace EventManagement.Application.Services
 
         /// <inheritdoc path="summary|param|returns"/>
         /// <exception cref="BookingNotFoundException"></exception>
-        public async Task<BookingDTO> GetBookingByIdAsync(Guid bookingId, CancellationToken ct = default)
+        public async Task<BookingDTO> GetBookingByIdAsync(Guid bookingId, Guid userId, CancellationToken ct = default)
         {
             try
             {
                 _logger.LogInformation($"Вызван метод {nameof(GetBookingByIdAsync)}");
-
-                //Впоследствии репозиторий может (и должен) быть дописан с мспользованием асинхронных методов
 
                 var booking = await _repositoryBooking.GetByIdAsync(bookingId, ct);
 
@@ -118,7 +123,7 @@ namespace EventManagement.Application.Services
             {
                 _logger.LogError(ex, "Исключение при обработке бронирований");
 
-        }
+            }
         }
 
 
@@ -144,16 +149,12 @@ namespace EventManagement.Application.Services
                 booking = await _repositoryBooking.GetByIdAsync(bookingId, ct) ?? throw new BookingNotFoundException(bookingId);
                 if (booking.Status != BookingStatus.Pending) throw new BookingInvalidStatusException(bookingId, booking.Status, [BookingStatus.Pending]);
 
-
-                if (booking.Status != BookingStatus.Pending) throw new BookingBusinessException($"Метод обрабатывает только бронирования в статусе {BookingStatus.Pending.ToString()}");
-
                 evt = await _repositoryEvent.GetByIdAsync(booking.EventId, ct);
                 if (evt == null)
                 {
                     _logger.LogWarning("Мероприятие {EventId} не найдено, бронь {bookingId} будет отклонена", booking.EventId, booking.Id);
                     booking.Reject();
                     _repositoryBooking.Update(booking);
-                    _logger.LogWarning("Мероприятие {EventId} не найдено, бронь {bookingId} отменена", booking?.EventId, booking?.Id);
                 }
                 else if (evt.StartAt <= DateTime.UtcNow)
                 {
@@ -164,7 +165,6 @@ namespace EventManagement.Application.Services
                     evt.ReleaseSeats();
                     _repositoryEvent.Update(evt);
 
-                    _logger.LogWarning("Мероприятие {EventId} уже началось, бронь {bookingId} отменена", booking?.EventId, booking?.Id);
 
                 }
                 else
@@ -186,24 +186,23 @@ namespace EventManagement.Application.Services
             }
             catch (BookingBusinessException)
             {
-                throw;
             }
             catch (Exception ex)
             {
                 try
-            {
-                    booking = await _repositoryBooking.GetByIdAsync(bookingId, ct);
-                if (booking != null)
                 {
-                    booking.Reject();
-                    _repositoryBooking.Update(booking);
+                    booking = await _repositoryBooking.GetByIdAsync(bookingId, ct);
+                    if (booking != null)
+                    {
+                        booking.Reject();
+                        _repositoryBooking.Update(booking);
 
 
                         evt = await _repositoryEvent.GetByIdAsync(booking.EventId, ct);
-                if (evt != null)
-                {
-                    evt.ReleaseSeats();
-                    _repositoryEvent.Update(evt);
+                        if (evt != null)
+                        {
+                            evt.ReleaseSeats();
+                            _repositoryEvent.Update(evt);
 
                         }
                     }
@@ -223,9 +222,25 @@ namespace EventManagement.Application.Services
 
                 _bookingSemaphore.Release();
             }
-                }
+        }
+        /// <inheritdoc path="summary|param|returns"/>
+        /// <exception cref="BookingNotFoundException"></exception>
+        /// <exception cref="BookingPermissionDeniedException"></exception>
+        /// <exception cref="BookingInvalidStatusException"></exception>
+
+        public async Task CancelBookingAsync(Guid bookingId, Guid userId, bool isAdmin, CancellationToken ct = default)
+        {
+
+            var booking = await _repositoryBooking.GetByIdAsync(bookingId, ct);
+            if (booking == null) throw new BookingNotFoundException(bookingId);
+            if (booking.UserId != userId && !isAdmin) throw new BookingPermissionDeniedException(booking.Id);
+            await _bookingSemaphore.WaitAsync(ct);
+            try
+            {
+                if (booking.Status != BookingStatus.Confirmed) throw new BookingInvalidStatusException(booking.Id, booking.Status, [BookingStatus.Confirmed]);
+                booking.Cancel();
+                _repositoryBooking.Update(booking);
                 await _uow.SaveChangesAsync(ct);
-                throw;
             }
             finally
             {
