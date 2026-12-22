@@ -21,8 +21,8 @@ namespace EventManagement.WebApi.Controllers
         /// <returns></returns>
         /// <response code="204">Пользователь успешно зарегистрирован</response>
         /// <response code="409">Пользователь не уникален</response>
-        [HttpPost("registration")]
-        public async Task<ActionResult> Registration([FromBody] RegisterDTO data, CancellationToken ct = default)
+        [HttpPost("registr")]
+        public async Task<ActionResult> Registr([FromBody] RegisterDTO data, CancellationToken ct = default)
         {
             await _authService.RegisterAsync(data, ct);
             return NoContent();
@@ -34,7 +34,7 @@ namespace EventManagement.WebApi.Controllers
         /// <param name="data">Данные аутентификации</param>
         /// <param name="ct">Токен отмены</param>
         /// <returns></returns>
-        /// <response code="202">Аутентификация успешна, выдан JWT-токен</response>
+        /// <response code="200">Аутентификация успешна, выдан JWT-токен</response>
         /// <response code="400">Неверный логин или пароль</response>
         [HttpPost("login")]
 
